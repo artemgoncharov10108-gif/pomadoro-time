@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Помодоро таймер</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0b0b0e; color: #fff; font-family: 'Segoe UI', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { background: #1a1a20; padding: 2.5rem; border-radius: 1.5rem; max-width: 420px; width: 100%; border: 1px solid #2a2a34; text-align: center; }
+        h1 { font-size: 1.6rem; font-weight: 400; margin-bottom: 0.5rem; }
+        .sub { color: #6b6b7a; font-size: 0.9rem; margin-bottom: 2rem; }
+        .timer { font-size: 4rem; font-weight: 700; letter-spacing: 2px; color: #00ff88; margin-bottom: 1.5rem; font-variant-numeric: tabular-nums; }
+        .controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .controls button { padding: 0.6rem 1.5rem; border-radius: 0.8rem; border: none; font-weight: 600; background: #2a2a34; color: #fff; cursor: pointer; transition: 0.2s; }
+        .controls button:hover { background: #3f3f4a; }
+        .controls .start { background: #00ff88; color: #0b0b0e; }
+        .controls .start:hover { background: #00cc77; }
+        .controls .reset { background: #ff4444; color: #fff; }
+        .controls .reset:hover { background: #cc3333; }
+        .mode { font-size: 0.9rem; color: #6b6b7a; margin-top: 0.5rem; }
+        .footer { color: #6b6b7a; font-size: 0.8rem; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🍅 Помодоро</h1>
+    <div class="sub">работай 25, отдыхай 5</div>
+
+    <div class="timer" id="timerDisplay">25:00</div>
+
+    <div class="controls">
+        <button class="start" id="startBtn">▶ Старт</button>
+        <button id="pauseBtn">⏸ Пауза</button>
+        <button class="reset" id="resetBtn">↺ Сброс</button>
+    </div>
+
+    <div class="mode" id="modeDisplay">⏳ Работа</div>
+    <div class="footer">⏱️ 4 цикла — большой перерыв 15 мин</div>
+</div>
+
+<script>
+    let time = 25 * 60;
+    let running = false;
+    let interval = null;
+    let isWork = true;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const modeDisplay = document.getElementById('modeDisplay');
+
+    function updateDisplay() {
+        const mins = Math.floor(time / 60);
+        const secs = time % 60;
+        timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        if (running) return;
+        running = true;
+        interval = setInterval(() => {
+            if (time <= 0) {
+                clearInterval(interval);
+                running = false;
+                if (isWork) {
+                    time = 5 * 60;
+                    isWork = false;
+                    modeDisplay.textContent = '☕ Отдых';
+                    timerDisplay.style.color = '#ffaa00';
+                } else {
+                    time = 25 * 60;
+                    isWork = true;
+                    modeDisplay.textContent = '⏳ Работа';
+                    timerDisplay.style.color = '#00ff88';
+                }
+                updateDisplay();
+                startTimer();
+                return;
+            }
+            time--;
+            updateDisplay();
+        }, 1000);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startTimer);
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+        if (interval) {
+            clearInterval(interval);
+            interval = null;
+            running = false;
+        }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        clearInterval(interval);
+        interval = null;
+        running = false;
+        time = 25 * 60;
+        isWork = true;
+        modeDisplay.textContent = '⏳ Работа';
+        timerDisplay.style.color = '#00ff88';
+        updateDisplay();
+    });
+
+    updateDisplay();
+</script>
+</body>
+</html>
